@@ -1,7 +1,7 @@
 # Astro i18n Starter
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Astro](https://img.shields.io/badge/Astro-7.4.0-purple.svg)
+![Astro](https://img.shields.io/badge/Astro-7.5.1-purple.svg)
 
 **Keywords:** `astro` • `i18n` • `internationalization` • `multilingual` • `url localization` • `seo` • `typescript` • `tailwind css` • `static site generation`
 
@@ -30,7 +30,7 @@ Since Astro doesn't have built-in URL localization out of the box, this starter 
 This project implements a comprehensive internationalization (i18n) system that includes:
 
 - ✅ **SEO-friendly URLs** in multiple languages (`/about` → `/sl/o-projektu`)
-- ✅ **Static + on-demand rendering** - Static generation at build time with on-demand rendering for dynamic routes
+- ✅ **Static + on-demand rendering** - Every page is prerendered at build time; only the localized 404 page and Astro Actions run on demand
 - ✅ **Language-specific content** loading and management
 - ✅ **Translation system** integration with namespace support
 - ✅ **Smart language switching** with context preservation
@@ -48,8 +48,8 @@ This project implements a comprehensive internationalization (i18n) system that 
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Astro 7.4](https://astro.build/) - Static site generator
-- **Adapter**: [Cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) - SSR adapter for dynamic routes (you can use any other adapter)
+- **Framework**: [Astro 7.5](https://astro.build/) - Static site generator
+- **Adapter**: [Cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) - Runs the on-demand 404 page and Astro Actions in a Worker (you can use any other adapter)
 - **Components**: [Svelte 5](https://svelte.dev/) - Interactive components with runes
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS
 - **Content**: Astro Content Collections - Type-safe markdown content
@@ -60,6 +60,8 @@ This project implements a comprehensive internationalization (i18n) system that 
 ## 🚀 Quick Start
 
 ### 1. Clone & Install
+
+Requires Node.js >= 22.23.4 and pnpm.
 
 ```bash
 # Clone the repository
@@ -170,7 +172,7 @@ export function getStaticPaths() {
 3. **Add translations**: Create files in `src/locales/en/` and `src/locales/sl/`
 4. **Update navigation**: Modify `src/data/navigationData.ts`
 
-Detailed documentation with examples is available in the demo site.
+Detailed documentation with examples is available in the demo site and in the "Recipes" section of [`AGENTS.md`](AGENTS.md).
 
 ---
 

@@ -6,14 +6,14 @@ Operating manual for AI coding agents (Claude Code, Codex, Cursor, GitHub Copilo
 
 Astro i18n Starter is a multilingual Astro starter with fully localized URLs (`/about` ↔ `/sl/o-projektu`). English (`en`) is the default language and has no URL prefix; Slovenian (`sl`) lives under `/sl/`. The i18n routing is custom on purpose: Astro's built-in `i18n` config is not used.
 
-**Stack:** Astro 7.4 · `@astrojs/cloudflare` 14.4 (static output; only `404.astro` and Astro Actions run on demand in the Worker) · `@astrojs/mdx` · `@astrojs/svelte` (Svelte 5) · `@astrojs/sitemap` · Tailwind CSS 4 via `@tailwindcss/vite` · TypeScript 6.x · pnpm 11 · Node >= 22.22.
+**Stack:** Astro 7.5 · `@astrojs/cloudflare` 14.4 (static output; only `404.astro` and Astro Actions run on demand in the Worker) · `@astrojs/mdx` · `@astrojs/svelte` (Svelte 5) · `@astrojs/sitemap` · Tailwind CSS 4 via `@tailwindcss/vite` · TypeScript 6.x · pnpm 11 · Node >= 22.23.4.
 
 **Branch:** this is `feat/i18n-routing-helper`, the helper-based variant. Pages build their `getStaticPaths()` with `buildLocalizedStaticPaths()` from `routes.ts` + `languages`, so a new language needs no page edits and `defaultLang`/`showDefaultLang` in `src/i18n/ui.ts` actually work. The other branch, `main`, is the simpler variant: every page lists its `en`/`sl` params by hand, and `defaultLang`/`showDefaultLang` must stay as they are. The two branches diverged long ago and are maintained separately: re-apply a change on the other branch by hand, never merge or cherry-pick between them.
 
 ## Commands
 
 ```bash
-pnpm install              # Node >= 22.22, pnpm 11
+pnpm install              # Node >= 22.23.4, pnpm 11
 cp .env.example .env      # only once the real domain is known; then set PRODUCTION_DOMAIN in it
 pnpm dev                  # astro dev → http://localhost:4321
 pnpm build                # astro build → dist/client (static files) + dist/server (Worker)
@@ -23,7 +23,7 @@ npx tsc --noEmit -p .     # plain TypeScript check → expect no output (run `pn
 pnpm exec wrangler deploy # deploy to Cloudflare Workers; only when the user asks
 ```
 
-Gotchas (checked on Astro 7.4):
+Gotchas (checked on Astro 7.5):
 
 - **Dev/preview run in the background for agents.** On macOS/Linux, when Astro detects an AI agent, `pnpm dev` and `pnpm preview` start a detached server, print its URL and return right away. Manage them with `pnpm astro dev status|logs|stop` and `pnpm astro preview status|logs|stop`; their output is JSON. A lock file (`.astro/dev.json` / `.astro/preview.json`) prevents a second server: running `pnpm dev` again only reports the one already running, even with a different `--port`, so the port may not be 4321. Use `pnpm astro dev --force` (or `pnpm astro preview --force`) to replace it. Readiness check (dev only): `curl -s localhost:4321/_astro/status` returns `{"ok":true}`. Use `localhost`, not `127.0.0.1`: the server can listen on IPv6 loopback (`::1`) only. To stay in the foreground, use `ASTRO_DEV_BACKGROUND=0 pnpm dev` or `ASTRO_PREVIEW_BACKGROUND=0 pnpm preview`. **Stop every server you started before you finish.**
 - Dev and preview both default to port 4321. Stop one before starting the other, or give each its own `--port`. If the port is taken, preview silently moves to the next free one, but its start message and `pnpm astro preview status` still show the requested URL. The real `Local` URL is in `.astro/preview.log`.
@@ -32,6 +32,7 @@ Gotchas (checked on Astro 7.4):
 - The first `pnpm dev` after a dependency or config change can fail once with a missing chunk under `node_modules/.vite/deps_ssr/` (Vite re-optimizes deps). Restart the dev server; it is not a project bug.
 - Without `PRODUCTION_DOMAIN`, `site` falls back to `http://localhost:4321` and `robots.txt` disallows everything. That is expected for local builds. `.env.example` holds a placeholder domain, so an unedited copy makes `robots.txt` allow crawling and points canonical, hreflang and the sitemap at `your-domain.com`.
 - pnpm 11 blocks dependency build scripts that are not approved: `allowBuilds` in `pnpm-workspace.yaml` approves `esbuild` and `workerd`. Add any new dependency that needs a build script there. Keep `packages: ["."]` in that file: Cloudflare Workers Builds installs with pnpm 9, which rejects a `pnpm-workspace.yaml` without `packages` ("packages field missing or empty").
+- pnpm 11 skips versions published less than a day ago (`minimumReleaseAge`). If `pnpm install` adds a `minimumReleaseAgeExclude` entry to `pnpm-workspace.yaml`, revert that file and pin the previous release instead.
 
 ## Project map
 
@@ -231,8 +232,8 @@ Then check home, about, a blog post, pagination and the picker in every language
 ## Conventions and constraints
 
 - Keep the custom i18n. Don't add an `i18n` key to `astro.config.mjs`, `astro:i18n` helpers or an i18n library.
-- Keep TypeScript on 6.x, because `@astrojs/check` does not support TS 7. **Never run `pnpm up --latest`.** Bump specific packages on purpose (edit the specifiers in `package.json`, then `pnpm install`) and run the full verify list.
-- When bumping Astro, also update the README badge and Tech Stack line and the `Astro (v7.4)` text in the features list of `src/locales/{en,sl}/main.json`.
+- Keep TypeScript on 6.x, because `@astrojs/check` does not support TS 7. Keep `@astrojs/cloudflare` on 14.x with `wrangler.jsonc` and `wrangler deploy`: 15.x replaces Wrangler with the `cf` CLI and `cloudflare.config.ts`, and its build fails while `wrangler.jsonc` exists. Move to 15 only as a deliberate migration the user asks for. **Never run `pnpm up --latest`.** Bump specific packages on purpose (edit the specifiers in `package.json`, then `pnpm install`) and run the full verify list.
+- When bumping Astro, also update the README badge and Tech Stack line and the `Astro (v7.5)` text in the features list of `src/locales/{en,sl}/main.json`.
 - Everything is prerendered except `404.astro` and Actions. The root rest routes (`[...index].astro`, `[...blog].astro`) match any URL and are safe only because `getStaticPaths()` lists exact URLs. **Never put `export const prerender = false` on a `[...rest]` page or set `output: "server"`**: an on-demand catch-all swallows other URLs and the 404. Server logic goes into Astro Actions (`src/actions/`) or a dedicated non-catch-all route.
 - Named params hold exactly one URL segment; rest params hold the rest. Never put `a/b` into a named param.
 - Keep English and Slovenian in sync: every route, locale key, MDX file and linked blog post exists in both languages, changed in the same change.
